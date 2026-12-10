@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* ====== EDIT THESE COLORS IF YOU LIKE ====== */
+  :root{
+    --night:#2a1830;   /* deep plum background */
+    --dusk:#4a2440;
+    --blush:#f3c6c9;
+    --paper:#fbf6ef;   /* polaroid frame */
+    --ink:#3a2233;
+    --gold:#e9b872;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Fraunces',Georgia,serif;
+    background:linear-gradient(180deg,var(--night) 0%,var(--dusk) 55%,#7a3a52 100%);
+    color:var(--blush);min-height:100vh;overflow-x:hidden;
+  }
+
+  /* ---------- Start screen (needed so music can play) ---------- */
+  #start{
+    position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+    background:var(--night);text-align:center;padding:2rem;transition:opacity .8s;
+  }
+  #start.hide{opacity:0;pointer-events:none}
+  #start p{font-family:'Caveat',cursive;font-size:clamp(1.6rem,5vw,2.4rem);margin-bottom:1.5rem}
+  #start button{
+    font:inherit;font-size:1.1rem;padding:.9rem 2.2rem;border-radius:999px;
+    border:1px solid var(--blush);background:transparent;color:var(--blush);cursor:pointer;
+  }
+  #start button:hover,#start button:focus-visible{background:var(--blush);color:var(--night);outline:none}
+
+  /* ---------- Hero ---------- */
+  .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:2rem}
+  .hero h1{font-weight:300;font-size:clamp(2.6rem,9vw,6rem);line-height:1;letter-spacing:-.02em}
+  .hero h1 em{display:block;font-style:italic;color:var(--gold)}
+  .hero small{display:block;margin-top:2rem;font-family:'Caveat',cursive;font-size:1.5rem;opacity:.75;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(8px)}}
+
+  /* ---------- Photos (polaroids) ---------- */
+  .gallery{
+    max-width:1000px;margin:0 auto;padding:4rem 1.5rem 8rem;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:3rem 2rem;
+  }
+  .polaroid{
+    background:var(--paper);padding:12px 12px 0;border-radius:2px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);color:var(--ink);
+    transform:rotate(var(--r,0deg));transition:transform .4s;
+  }
+  .polaroid:nth-child(odd){--r:-3deg}
+  .polaroid:nth-child(even){--r:2.5deg;margin-top:2rem}
+  .polaroid:hover{transform:rotate(0) scale(1.03)}
+  .polaroid .img{aspect-ratio:1;background:#e8d9d0 center/cover no-repeat;display:grid;place-items:center;color:#a08a86;font-size:.9rem}
+  .polaroid figcaption{font-family:'Caveat',cursive;font-size:1.5rem;text-align:center;padding:.6rem 0 .9rem}
+
+  /* ---------- The question ---------- */
+  .question{min-height:100vh;display:grid;place-items:center;text-align:center;padding:2rem;position:relative}
+  .question .inner{opacity:0;transform:translateY(40px) scale(.96);transition:opacity 1.4s ease,transform 1.4s ease}
+  .question.show .inner{opacity:1;transform:none}
+  .question h2{font-weight:300;font-style:italic;font-size:clamp(2.4rem,8vw,5rem);line-height:1.1;margin-bottom:2.5rem}
+  .btns{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;min-height:60px}
+  .btns button{
+    font:inherit;font-size:1.2rem;padding:.9rem 2.4rem;border-radius:999px;cursor:pointer;border:none;
+  }
+  #yes{background:var(--gold);color:var(--night)}
+  #yes:hover,#yes:focus-visible{transform:scale(1.08);outline:2px solid var(--blush);outline-offset:3px}
+  #no{background:transparent;color:var(--blush);border:1px solid rgba(243,198,201,.5);position:relative;transition:left .25s,top .25s}
+
+  /* ---------- Yes screen ---------- */
+  #yay{
+    position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;
+    background:radial-gradient(circle,var(--dusk),var(--night));padding:2rem;
+  }
+  #yay.on{display:grid}
+  #yay h3{font-weight:300;font-style:italic;font-size:clamp(2.4rem,8vw,5rem);color:var(--gold)}
+  #yay p{font-family:'Caveat',cursive;font-size:1.8rem;margin-top:1rem}
+  .heart{position:fixed;bottom:-40px;font-size:1.6rem;animation:rise linear forwards;pointer-events:none}
+  @keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+
+  #musicBtn{position:fixed;right:1rem;bottom:1rem;z-index:30;background:rgba(0,0,0,.3);color:var(--blush);
+    border:1px solid rgba(243,198,201,.4);border-radius:999px;padding:.5rem .9rem;font:inherit;cursor:pointer}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ====== MUSIC: put your song file next to this page and name it music.mp3 ====== -->
+<audio id="song" src="music.mp3" loop></audio>
+
+<div id="start">
+  <div>
+    <p>I made something for you…</p>
+    <button id="openBtn">Open it ♡</button>
+  </div>
+</div>
+
+<section class="hero">
+  <div>
+    <!-- ====== CHANGE HER NAME HERE ====== -->
+    <h1>Hey you,<em>this is us.</em></h1>
+    <small>scroll down slowly ↓</small>
+  </div>
+</section>
+
+<!-- ====== PHOTOS: add your pictures next to this page as photo1.jpg, photo2.jpg … and edit the captions ====== -->
+<section class="gallery" id="gallery"></section>
+
+<section class="question" id="question">
+  <div class="inner">
+    <h2>Will you be my girlfriend?</h2>
+    <div class="btns">
+      <button id="yes">Yes</button>
+      <button id="no">No</button>
+    </div>
+  </div>
+</section>
+
+<div id="yay">
+  <div>
+    <h3>You just made me the happiest person alive.</h3>
+    <p>I love you ♡</p>
+  </div>
+</div>
+
+<button id="musicBtn" aria-label="Pause or play music">♫ pause</button>
+
+<script>
+  // ====== EDIT YOUR PHOTOS AND CAPTIONS HERE ======
+  const photos = [
+    { src: "assets/images/WhatsApp Image 2026-12-10 at 11.58.04.jpeg ", caption: "where it all started" },
+    { src: "assets/images/WhatsApp Image 2026-12-10 at 11.56.44 (1).jpeg", caption: "that day we laughed nonstop" },
+    { src: "assets/images/WhatsApp Image 2026-12-10 at 11.56.46 (2).jpeg", caption: "my favourite view" },
+    { src: "assets/images/WhatsApp Image 2026-12-10 at 11.58.04 (1).jpeg", caption: "us, being us" },
+    { src: "assets/images/WhatsApp Image 2026-12-10 at 11.56.45 (1).jpeg", caption: "I'd do it all again" },
+    { src: "assets/images/WhatsApp Image 2026-12-10 at 11.58.04 (2).jpeg", caption: "and this is just the beginning" }
+  ];
+
+  const gallery = document.getElementById("gallery");
+  photos.forEach(p => {
+    const fig = document.createElement("figure");
+    fig.className = "polaroid";
+    fig.innerHTML = `<div class="img">add ${p.src}</div><figcaption>${p.caption}</figcaption>`;
+    const test = new Image();
+    test.onload = () => { const d = fig.querySelector(".img"); d.style.backgroundImage = `url('${p.src}')`; d.textContent = ""; };
+    test.src = p.src;
+    gallery.appendChild(fig);
+  });
+
+  // Music starts after she taps (browsers block autoplay with sound)
+  const song = document.getElementById("song");
+  const musicBtn = document.getElementById("musicBtn");
+  document.getElementById("openBtn").onclick = () => {
+    song.play().catch(() => {});
+    document.getElementById("start").classList.add("hide");
+  };
+  musicBtn.onclick = () => {
+    if (song.paused) { song.play(); musicBtn.textContent = "♫ pause"; }
+    else { song.pause(); musicBtn.textContent = "♫ play"; }
+  };
+
+  // Question appears when she scrolls to it
+  const q = document.getElementById("question");
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) q.classList.add("show"); }, { threshold: 0.5 }).observe(q);
+
+  // "No" button runs away
+  const no = document.getElementById("no");
+  const dodge = () => {
+    const x = (Math.random() - 0.5) * Math.min(window.innerWidth * 0.7, 400);
+    const y = (Math.random() - 0.5) * 200;
+    no.style.left = x + "px"; no.style.top = y + "px";
+  };
+  no.addEventListener("mouseenter", dodge);
+  no.addEventListener("touchstart", e => { e.preventDefault(); dodge(); });
+  no.addEventListener("click", dodge);
+
+  // "Yes" → celebration
+  document.getElementById("yes").onclick = () => {
+    document.getElementById("yay").classList.add("on");
+    const hearts = ["♥", "❤", "💕", "💖"];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const h = document.createElement("span");
+        h.className = "heart";
+        h.textContent = hearts[i % hearts.length];
+        h.style.left = Math.random() * 100 + "vw";
+        h.style.color = i % 2 ? "#f3c6c9" : "#e9b872";
+        h.style.animationDuration = 3 + Math.random() * 3 + "s";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 6500);
+      }, i * 120);
+    }
+  };
+</script>
+</body>
+</html>
